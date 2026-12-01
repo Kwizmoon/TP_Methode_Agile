@@ -629,3 +629,10 @@ main.main-quiz-unique {
 }
 
 
+.question-actions {
+    display: none;
+}
+
+#quiz-container.mode-edition .question-actions {
+    display: block;
+}

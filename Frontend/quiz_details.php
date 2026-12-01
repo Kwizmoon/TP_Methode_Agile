@@ -7,63 +7,49 @@ require_once '../middleware/auth.php';
 <!DOCTYPE html>
 <html lang="fr">
 
-
-
 <head>
     <meta charset="UTF-8">
     <title>Détail du Quiz</title>
 
-
-
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .question-actions {
+            display: none;
+        }
+
+        #quiz-container.mode-edition .question-actions {
+            display: block;
+        }
+    </style>
 </head>
-
-
 
 <body>
 
 <?php require_once 'header.php'; ?>
 
-
 <div class="dashboard">
-
-
 
     <div id="quiz-container">
         <p>Chargement du quiz...</p>
     </div>
 
-
-
 </div>
-
-
 
 <script>
 
-
-
     const params = new URLSearchParams(window.location.search);
     const quizId = params.get("id");
-
-
-
-    console.log("Quiz ID :", quizId);
-
-
+    let statutQuiz = null;
 
     if (!quizId) {
         document.getElementById("quiz-container").innerHTML =
             "<p>Aucun quiz sélectionné.</p>";
-    } else {     
-
+    } else {
 
         fetch(`../api/get_quiz_details.php?id=${encodeURIComponent(quizId)}`)
             .then(async response => {
                 const text = await response.text();
-
-                console.log("HTTP Status :", response.status);
-                console.log("Réponse brute du serveur :", text);
 
                 try {
                     return JSON.parse(text);
@@ -72,7 +58,6 @@ require_once '../middleware/auth.php';
                 }
             })
             .then(data => {
-                console.log("Données reçues :", data);
 
                 if (!data.success) {
                     document.getElementById("quiz-container").innerHTML =
@@ -86,9 +71,8 @@ require_once '../middleware/auth.php';
                     <div class="welcome-card">
                         <h1>${quiz.titre}</h1>
                         <p>${quiz.description}</p>
-                        ${quiz.statut === 'Publié'
-                            ? '<p>✅ Quiz publié</p>'
-                            : '<button class="btn" onclick="publierQuiz()">Publier</button>'}
+                        <div id="zone-statut"></div>
+                        <button class="btn" id="btn-modifier-quiz" onclick="toggleEdition()">Modifier le quiz</button>
                     </div>
                 `;
 
@@ -101,20 +85,20 @@ require_once '../middleware/auth.php';
                     `;
 
                     question.reponses.forEach(reponse => {
-
                         html += `
                             <li>
                                 ${reponse.text}
                                 ${reponse.est_vrai == 1 ? '✅' : ''}
                             </li>
                         `;
-
                     });
 
                     html += `
                             </ul>
-                            <button class="btn" onclick="window.location.href='modifier_question.php?id=${question.id}'">Modifier</button>
-                            <button class="btn" onclick="supprimerQuestion(${question.id})">Supprimer</button>
+                            <div class="question-actions">
+                                <button class="btn" onclick="window.location.href='modifier_question.php?id=${question.id}'">Modifier</button>
+                                <button class="btn" onclick="supprimerQuestion(${question.id})">Supprimer</button>
+                            </div>
                         </div>
                     `;
 
@@ -122,14 +106,60 @@ require_once '../middleware/auth.php';
 
                 document.getElementById("quiz-container").innerHTML = html;
 
-            })
+                statutQuiz = quiz.statut;
+                afficherStatut(statutQuiz);
 
+            })
             .catch(error => {
-                 console.error("Erreur complète :", error);
+
+                console.error(error);
 
                 document.getElementById("quiz-container").innerHTML =
-                    `<p>${error.message}</p>`;;
+                    `<p>Erreur lors du chargement du quiz.</p>`;
+
             });
+    }
+
+    // Affiche "Quiz publié" ou le bouton Publier selon le statut
+    function afficherStatut(statut) {
+        document.getElementById("zone-statut").innerHTML =
+            statut === 'Publié'
+                ? '<p>✅ Quiz publié</p>'
+                : '<button class="btn" onclick="publierQuiz()">Publier</button>';
+    }
+
+    // Entrer / sortir du mode modification
+    // En entrant, un quiz publié repasse en Brouillon (BD)
+    async function toggleEdition() {
+        const container = document.getElementById("quiz-container");
+        const entrerEdition = !container.classList.contains("mode-edition");
+
+        if (entrerEdition && statutQuiz === 'Publié') {
+            try {
+                const response = await fetch('../api/brouillon_quiz.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quiz_id: quizId })
+                });
+                const result = await response.json();
+
+                if (!result.success) {
+                    alert(result.message || 'Erreur lors du changement de statut.');
+                    return;
+                }
+
+                statutQuiz = 'Brouillon';
+                afficherStatut(statutQuiz);
+            } catch (error) {
+                console.error(error);
+                alert('Impossible de communiquer avec le serveur.');
+                return;
+            }
+        }
+
+        container.classList.toggle("mode-edition", entrerEdition);
+        document.getElementById("btn-modifier-quiz").textContent =
+            entrerEdition ? "Terminer la modification" : "Modifier le quiz";
     }
 
     // Publier le quiz (statut -> Publié)
@@ -153,7 +183,7 @@ require_once '../middleware/auth.php';
         }
     }
 
-    // Supprimer une question apres confirmation
+    // Supprimer une question après confirmation
     async function supprimerQuestion(questionId) {
         if (!confirm('Voulez-vous vraiment supprimer cette question ?')) {
             return;
@@ -179,8 +209,6 @@ require_once '../middleware/auth.php';
     }
 
 </script>
-
-
 
 </body>
 </html>

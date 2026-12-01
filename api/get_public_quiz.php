@@ -19,11 +19,7 @@ $requete = $pdo->prepare(
 
 $requete->execute();
 
-$quiz = $requete->fetchAll(PDO::FETCH_ASSOC);
-
 echo json_encode([
     "success" => true,
-    "quiz" => $quiz
+    "quiz" => $requete->fetchAll(PDO::FETCH_ASSOC)
 ]);
-
-exit();
