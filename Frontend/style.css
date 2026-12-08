@@ -970,3 +970,139 @@ p.quiz-item-desc {
     width: 100%;
     margin-top: auto;
 }
+
+/* =========================================
+   PAGE RÉSULTATS ENSEIGNANT
+   ========================================= */
+.resultats-page {
+    max-width: 1050px;
+}
+
+.resultats-filtres {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.filtre-groupe {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 240px;
+}
+
+.select-filtre {
+    padding: 0.65rem 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background-color: #ffffff;
+    color: #1e293b;
+}
+
+.resultats-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+.stat-card {
+    padding: 1.5rem;
+    border-top: 4px solid #2563eb;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+p.stat-valeur {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0.4rem 0 0 0;
+}
+
+.resultats-table-card {
+    padding: 1.75rem;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.resultats-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.resultats-table th,
+.resultats-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.95rem;
+}
+
+.resultats-table th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+}
+
+.score-pill {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.score-ok {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.score-ko {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.texte-bonnes {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.texte-mauvaises {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.badge-resultat {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge-reussi {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge-echec {
+    background-color: #fef3c7;
+    color: #b45309;
+}

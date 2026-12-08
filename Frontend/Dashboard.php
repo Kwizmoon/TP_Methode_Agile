@@ -40,7 +40,7 @@ require_once '../middleware/auth.php';
         <div class="card" >
             <h2>Résultats</h2>
             <p>Suivre les performances des étudiants.</p>
-            <button class="btn" >Accéder</button>
+            <button class="btn" onclick="window.location.href='resultat.php'">Accéder</button>
         </div>
 
     </div>
