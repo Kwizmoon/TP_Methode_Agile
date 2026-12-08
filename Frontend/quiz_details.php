@@ -125,7 +125,7 @@ require_once '../middleware/auth.php';
                             html += `
                                 <li class="quiz-reponse-item ${estVraie ? 'est-vraie' : ''}">
                                     <span class="reponse-texte">${escapeHtml(reponse.text)}</span>
-                                    ${estVraie ? '<span class="badge-bonne-reponse">✅ Bonne réponse</span>' : ''}
+                                    ${estVraie ? '<span class="badge-bonne-reponse">Bonne réponse</span>' : ''}
                                 </li>
                             `;
                         });
@@ -164,7 +164,7 @@ require_once '../middleware/auth.php';
         if (!zoneStatut) return;
 
         if (statut === 'Publié') {
-            zoneStatut.innerHTML = `<span class="statut-pill statut-publie">✅ Quiz publié</span>`;
+            zoneStatut.innerHTML = `<span class="statut-pill statut-publie">Quiz publié</span>`;
         } else {
             zoneStatut.innerHTML = `
                 <span class="statut-pill statut-brouillon">Brouillon</span>
