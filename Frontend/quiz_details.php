@@ -9,29 +9,22 @@ require_once '../middleware/auth.php';
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Détail du Quiz</title>
 
     <link rel="stylesheet" href="style.css">
-
-    <style>
-        .question-actions {
-            display: none;
-        }
-
-        #quiz-container.mode-edition .question-actions {
-            display: block;
-        }
-    </style>
 </head>
 
 <body>
 
 <?php require_once 'header.php'; ?>
 
-<div class="dashboard">
+<div class="dashboard quiz-details-page">
 
     <div id="quiz-container">
-        <p>Chargement du quiz...</p>
+        <div class="quiz-etat-card">
+            <p>Chargement du quiz...</p>
+        </div>
     </div>
 
 </div>
@@ -42,9 +35,22 @@ require_once '../middleware/auth.php';
     const quizId = params.get("id");
     let statutQuiz = null;
 
+    function escapeHtml(valeur) {
+        if (valeur === null || valeur === undefined) return '';
+        return String(valeur)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
     if (!quizId) {
-        document.getElementById("quiz-container").innerHTML =
-            "<p>Aucun quiz sélectionné.</p>";
+        document.getElementById("quiz-container").innerHTML = `
+            <div class="quiz-etat-card">
+                <p>Aucun quiz sélectionné.</p>
+            </div>
+        `;
     } else {
 
         fetch(`../api/get_quiz_details.php?id=${encodeURIComponent(quizId)}`)
@@ -60,49 +66,78 @@ require_once '../middleware/auth.php';
             .then(data => {
 
                 if (!data.success) {
-                    document.getElementById("quiz-container").innerHTML =
-                        `<p>${data.message}</p>`;
+                    document.getElementById("quiz-container").innerHTML = `
+                        <div class="quiz-etat-card">
+                            <p>${escapeHtml(data.message)}</p>
+                        </div>
+                    `;
                     return;
                 }
 
                 const quiz = data.quiz;
+                const nbQuestions = Array.isArray(quiz.questions) ? quiz.questions.length : 0;
 
                 let html = `
-                    <div class="welcome-card">
-                        <h1>${quiz.titre}</h1>
-                        <p>${quiz.description}</p>
-                        <div id="zone-statut"></div>
-                        <button class="btn" id="btn-modifier-quiz" onclick="toggleEdition()">Modifier le quiz</button>
-                    </div>
+                    <section class="quiz-header-card">
+                        <div class="quiz-header-top">
+                            <div>
+                                <span class="quiz-badge-count">${nbQuestions} question${nbQuestions > 1 ? 's' : ''}</span>
+                                <h1>${escapeHtml(quiz.titre)}</h1>
+                            </div>
+                            <div id="zone-statut"></div>
+                        </div>
+
+                        <p class="quiz-description">${escapeHtml(quiz.description || 'Aucune description fournie.')}</p>
+
+                        <div class="quiz-toolbar">
+                            <button class="btn" id="btn-modifier-quiz" onclick="toggleEdition()">Modifier le quiz</button>
+                        </div>
+                    </section>
+
+                    <section class="quiz-questions-liste">
                 `;
 
-                quiz.questions.forEach(question => {
-
+                if (nbQuestions === 0) {
                     html += `
-                        <div class="card">
-                            <h2>${question.text}</h2>
-                            <ul>
-                    `;
-
-                    question.reponses.forEach(reponse => {
-                        html += `
-                            <li>
-                                ${reponse.text}
-                                ${reponse.est_vrai == 1 ? '✅' : ''}
-                            </li>
-                        `;
-                    });
-
-                    html += `
-                            </ul>
-                            <div class="question-actions">
-                                <button class="btn" onclick="window.location.href='modifier_question.php?id=${question.id}'">Modifier</button>
-                                <button class="btn" onclick="supprimerQuestion(${question.id})">Supprimer</button>
-                            </div>
+                        <div class="quiz-etat-card">
+                            <p>Ce quiz ne contient encore aucune question.</p>
                         </div>
                     `;
+                } else {
+                    quiz.questions.forEach((question, index) => {
+                        html += `
+                            <article class="quiz-question-card">
+                                <div class="quiz-question-entete">
+                                    <span class="quiz-question-num">Question ${index + 1}</span>
+                                    <div class="question-actions">
+                                        <button class="btn btn-sm" onclick="window.location.href='modifier_question.php?id=${encodeURIComponent(question.id)}'">Modifier</button>
+                                        <button class="btn btn-sm btn-danger-outline" onclick="supprimerQuestion(${question.id})">Supprimer</button>
+                                    </div>
+                                </div>
 
-                });
+                                <h2 class="quiz-question-titre">${escapeHtml(question.text)}</h2>
+
+                                <ul class="quiz-reponses-liste">
+                        `;
+
+                        (question.reponses || []).forEach(reponse => {
+                            const estVraie = reponse.est_vrai == 1;
+                            html += `
+                                <li class="quiz-reponse-item ${estVraie ? 'est-vraie' : ''}">
+                                    <span class="reponse-texte">${escapeHtml(reponse.text)}</span>
+                                    ${estVraie ? '<span class="badge-bonne-reponse">✅ Bonne réponse</span>' : ''}
+                                </li>
+                            `;
+                        });
+
+                        html += `
+                                </ul>
+                            </article>
+                        `;
+                    });
+                }
+
+                html += `</section>`;
 
                 document.getElementById("quiz-container").innerHTML = html;
 
@@ -114,18 +149,28 @@ require_once '../middleware/auth.php';
 
                 console.error(error);
 
-                document.getElementById("quiz-container").innerHTML =
-                    `<p>Erreur lors du chargement du quiz.</p>`;
+                document.getElementById("quiz-container").innerHTML = `
+                    <div class="quiz-etat-card">
+                        <p>Erreur lors du chargement du quiz.</p>
+                    </div>
+                `;
 
             });
     }
 
     // Affiche "Quiz publié" ou le bouton Publier selon le statut
     function afficherStatut(statut) {
-        document.getElementById("zone-statut").innerHTML =
-            statut === 'Publié'
-                ? '<p>✅ Quiz publié</p>'
-                : '<button class="btn" onclick="publierQuiz()">Publier</button>';
+        const zoneStatut = document.getElementById("zone-statut");
+        if (!zoneStatut) return;
+
+        if (statut === 'Publié') {
+            zoneStatut.innerHTML = `<span class="statut-pill statut-publie">✅ Quiz publié</span>`;
+        } else {
+            zoneStatut.innerHTML = `
+                <span class="statut-pill statut-brouillon">Brouillon</span>
+                <button class="btn btn-publier" onclick="publierQuiz()">Publier</button>
+            `;
+        }
     }
 
     // Entrer / sortir du mode modification
