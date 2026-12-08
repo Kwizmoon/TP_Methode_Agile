@@ -854,3 +854,119 @@ main.main-quiz-unique {
         align-items: flex-start;
     }
 }
+
+/* =========================================
+   SECTION "MES QUIZ" (AFFICHAGE AU CLIC)
+   ========================================= */
+.mes-quiz-section[hidden] {
+    display: none !important;
+}
+
+.mes-quiz-section {
+    margin-top: 2.5rem;
+    padding: 2rem;
+    background-color: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    animation: fadeInQuiz 0.22s ease;
+}
+
+@keyframes fadeInQuiz {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mes-quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.mes-quiz-header h2 {
+    color: #1e293b;
+    font-size: 1.45rem;
+    margin: 0;
+}
+
+.mes-quiz-header .btn.btn-sm {
+    margin-top: 0;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+.quiz-item-card,
+.quiz-item-card.statut-brouillon,
+.quiz-item-card.statut-publie {
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-top: 4px solid #2563eb;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quiz-item-card.statut-brouillon {
+    border-top-color: #eab308;
+}
+
+.quiz-item-card.statut-publie {
+    border-top-color: #22c55e;
+}
+
+
+.quiz-item-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.quiz-badge-statut {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.quiz-item-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.12);
+}
+
+.quiz-item-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.quiz-item-card h2 {
+    margin-bottom: 0;
+    font-size: 1.25rem;
+}
+
+p.quiz-item-desc {
+    color: #64748b;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+}
+
+.quiz-item-btn {
+    width: 100%;
+    margin-top: auto;
+}

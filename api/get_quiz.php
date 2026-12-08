@@ -17,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
 
 // Recupere les quiz de l'enseignant connecte, avec leur nombre de questions
 $recupQuiz = $pdo->prepare(
-    "SELECT q.id, q.titre, q.description, COUNT(qs.id) AS nb_questions
+    "SELECT q.id, q.titre, q.description, q.statut ,COUNT(qs.id) AS nb_questions
     FROM quiz q
     LEFT JOIN questions qs ON qs.quiz_id = q.id
     WHERE q.user_id = :user_id

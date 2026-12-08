@@ -34,75 +34,18 @@ require_once '../middleware/auth.php';
         <div class="card">
             <h2>Mes Quiz</h2>
             <p>Modifier ou consulter vos quiz.</p>
-            <button class="btn" onclick="document.getElementById('mes-quiz').scrollIntoView({ behavior: 'smooth' })">Accéder</button>
+            <button class="btn"  onclick="window.location.href='mesQuiz.php'">Accéder</button>
         </div>
 
-        <div class="card">
+        <div class="card" >
             <h2>Résultats</h2>
             <p>Suivre les performances des étudiants.</p>
-            <button class="btn">Accéder</button>
+            <button class="btn" >Accéder</button>
         </div>
 
     </div>
-
-    <section id="mes-quiz" style="margin-top: 2rem;">
-        <h2 style="margin-bottom: 15px;">Mes quiz</h2>
-        <div class="dashboard-grid" id="liste-quiz"></div>
-    </section>
 
 </div>
 
 </body>
 </html>
-<script>
-
-    async function chargerQuiz(){
-        const liste = document.getElementById('liste-quiz');
-
-        try {
-            const response = await fetch('../api/get_quiz.php');
-            const result = await response.json();
-
-            if(!result.success){
-                liste.innerHTML = '<div class="card"><p>Impossible de charger vos quiz.</p></div>';
-                return;
-            }
-
-            if(result.quiz.length === 0){
-                liste.innerHTML = '<div class="card"><p>Vous n\'avez pas encore créé de quiz.</p></div>';
-                return;
-            }
-
-            result.quiz.forEach(function(q){
-                const carte = document.createElement('div');
-                carte.className = 'card';
-
-                const titre = document.createElement('h2');
-                titre.textContent = q.titre;
-
-                const description = document.createElement('p');
-                description.textContent = q.description + ' (' + q.nb_questions + (q.nb_questions == 1 ? ' question)' : ' questions)');
-
-                const bouton = document.createElement('button');
-                bouton.classList.add('btn');
-                bouton.textContent = 'Voir les détails';
-
-                // Un clic sur la carte (ou sur le bouton) ouvre la page de details du quiz
-                carte.style.cursor = 'pointer';
-                carte.onclick = function(){
-                    window.location.href = '../Frontend/quiz_details.php?id=' + q.id;
-                };
-
-                carte.append(titre, description, bouton);
-                liste.appendChild(carte);
-            });
-
-        } catch (error) {
-            console.error('Erreur réseau:', error);
-            liste.innerHTML = '<div class="card"><p>Erreur de connexion au serveur.</p></div>';
-        }
-    }
-
-    chargerQuiz();
-
-</script>
