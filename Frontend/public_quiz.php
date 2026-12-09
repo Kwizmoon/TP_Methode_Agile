@@ -95,7 +95,7 @@ require_once __DIR__ . '/../middleware/auth.php';
                 <div>
                     <div class="etudiant-card-top">
                         <h3>${escapeHtml(quiz.titre)}</h3>
-                        <span class="statut-pill statut-fait">Déjà fait</span>
+                        <span class="statut-pill statut-fait">Fait</span>
                     </div>
                     <p class="etudiant-desc">${escapeHtml(quiz.description)}</p>
                 </div>
