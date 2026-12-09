@@ -69,7 +69,7 @@ $verif = $pdo->prepare(
     INNER JOIN quiz q ON q.id = qs.quiz_id
     WHERE qs.id = :id AND q.user_id = :user_id"
 );
-$verif->execute(['id' => $questionId, 'user_id' => $_SESSION['id']]);
+$verif->execute(['id' => $questionId, 'user_id' => $_SESSION['user_id']]);
 $existante = $verif->fetch();
 
 if (!$existante) {

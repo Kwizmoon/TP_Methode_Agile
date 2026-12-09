@@ -91,6 +91,8 @@ require_once '../middleware/auth.php';
 
                         <div class="quiz-toolbar">
                             <button class="btn" id="btn-modifier-quiz" onclick="toggleEdition()">Modifier le quiz</button>
+                            <button class="btn" id="btn-ajouter-question" style="display: none;" onclick="window.location.href='ajouter_questions.php?quiz_id=${encodeURIComponent(quizId)}&edition=1'">Ajouter une question</button>
+                            <button class="btn btn-danger-outline" onclick="supprimerQuiz()">Supprimer le quiz</button>
                         </div>
                     </section>
 
@@ -224,6 +226,8 @@ require_once '../middleware/auth.php';
         }
 
         container.classList.toggle("mode-edition", entrerEdition);
+        document.getElementById("btn-ajouter-question").style.display =
+            entrerEdition ? "inline-block" : "none";
         document.getElementById("btn-modifier-quiz").textContent =
             entrerEdition ? "Terminer la modification" : "Modifier le quiz";
     }
@@ -250,6 +254,31 @@ require_once '../middleware/auth.php';
         } catch (error) {
             console.error(error);
             alert('Impossible de communiquer avec le serveur.');
+        }
+    }
+
+    async function supprimerQuiz() {
+        if (!confirm("Voulez-vous vraiment supprimer ce quiz et toutes ses données ?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch('../api/supprimer_quiz.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quiz_id: quizId })
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                alert("Quiz supprimé avec succès.");
+                window.location.href = "Dashboard.php";
+            } else {
+                alert(result.message || "Erreur lors de la suppression.");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Impossible de communiquer avec le serveur.");
         }
     }
 

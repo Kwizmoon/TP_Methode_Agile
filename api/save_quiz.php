@@ -43,7 +43,7 @@ $insertionQuiz = $pdo->prepare(
 $insertionQuiz->execute([
     'titre' => $titre,
     'description' => $description,
-    'user_id' => $_SESSION['id']
+    'user_id' => $_SESSION['user_id']
 ]);
 
 // Recuperer l'ID du quiz qui vient d'être creer
