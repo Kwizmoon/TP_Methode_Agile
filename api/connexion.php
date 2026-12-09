@@ -60,7 +60,7 @@ if (!$user || !password_verify($motDePasse, $user['mot_de_passe'])) {
 // Enregistre a la session et redirige le URL si ya pas d'erreurs
 if(empty($erreurs)){
     // Enregistre a la session et redirige le URL    
-    $_SESSION['id'] = $user['id']; 
+    $_SESSION['user_id'] = $user['id']; 
     $_SESSION['nom'] = $user['nom'];
     $_SESSION['role'] = $user['role'];
     $_SESSION['authenticated'] = true;

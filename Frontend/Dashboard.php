@@ -19,7 +19,7 @@ require_once '../middleware/auth.php';
 <div class="dashboard">
 
     <div class="welcome-card">
-        <h1>Bienvenue Enseignant</h1>
+        <h1>Bienvenue <?= htmlspecialchars($_SESSION['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?></h1>
         <p>Gérez vos quiz et consultez les résultats de vos étudiants.</p>
     </div>
 

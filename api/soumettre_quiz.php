@@ -30,7 +30,13 @@ if ($quiz['statut'] !== 'Publié') {
     die("Ce quiz n'est plus disponible.");
 }
 
-// Si le formulaire vient d'être soumis en POST
+$check = $pdo->prepare("SELECT 1 FROM tentatives_quiz WHERE etudiant_id = ? AND quiz_id = ?");
+$check->execute([$_SESSION['user_id'], $quiz_id]);
+if ($check->fetchColumn()) {
+    header("Location: confirmation_quiz.php?quiz_id=" . (int) $quiz_id);
+    exit;
+}
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $reponsesEtudiant = $_POST['reponses'] ?? [];
     $etudiant_id = $_SESSION['user_id'] ?? null;
@@ -40,12 +46,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     try {
-        // 1. Récupérer toutes les questions de ce quiz
+        // 1. Questions du quiz
         $stmtQ = $pdo->prepare("SELECT id FROM questions WHERE quiz_id = ?");
         $stmtQ->execute([$quiz_id]);
         $questions = $stmtQ->fetchAll(PDO::FETCH_COLUMN);
 
-        // 2. Vérifier que chaque question a bien une réponse soumise
+        // 2. Chaque question doit avoir une réponse
         foreach ($questions as $qId) {
             if (empty($reponsesEtudiant[$qId])) {
                 header("Location: passer_quiz.php?id=$quiz_id&erreur=incomplet");
@@ -53,38 +59,72 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         }
 
-        // 3. Enregistrement des réponses de l'étudiant
-        $insertion = $pdo->prepare(
-            "INSERT INTO reponses_etudiants (etudiant_id, quiz_id, question_id, reponse_id) VALUES (?, ?, ?, ?)"
+        // 3. Réponses valides de ce quiz (id => question_id, est_vrai)
+        $stmtV = $pdo->prepare(
+            "SELECT r.id, r.question_id, r.est_vrai
+             FROM reponses r
+             JOIN questions q ON q.id = r.question_id
+             WHERE q.quiz_id = ?"
         );
-
-        foreach ($reponsesEtudiant as $qId => $rId) {
-            $insertion->execute([$etudiant_id, $quiz_id, $qId, $rId]);
+        $stmtV->execute([$quiz_id]);
+        $valides = [];
+        foreach ($stmtV->fetchAll() as $r) {
+            $valides[(int) $r['id']] = $r;
         }
 
-        // Redirection vers la page de succès
-        header("Location: confirmation_quiz.php");
+        // 4. Correction côté serveur
+        $score = 0;
+        $details = [];
+        foreach ($questions as $qId) {
+            $rId = (int) $reponsesEtudiant[$qId];
+            if (!isset($valides[$rId]) || (int) $valides[$rId]['question_id'] !== (int) $qId) {
+                throw new Exception("Réponse invalide.");
+            }
+            $correcte = (int) $valides[$rId]['est_vrai'];
+            $score += $correcte;
+            $details[] = [(int) $qId, $rId, $correcte];
+        }
+
+        $total = count($questions);
+        $pourcentage = $total > 0 ? round($score * 100 / $total, 2) : 0;
+
+        // 5. Enregistrement atomique
+        $pdo->beginTransaction();
+
+        $pdo->prepare(
+            "INSERT INTO tentatives_quiz (etudiant_id, quiz_id, score, total_questions, pourcentage)
+             VALUES (?, ?, ?, ?, ?)"
+        )->execute([$etudiant_id, $quiz_id, $score, $total, $pourcentage]);
+
+        $tentativeId = $pdo->lastInsertId();
+
+        $insertion = $pdo->prepare(
+            "INSERT INTO reponses_etudiants
+             (tentative_id, etudiant_id, quiz_id, question_id, reponse_id, est_correcte)
+             VALUES (?, ?, ?, ?, ?, ?)"
+        );
+        foreach ($details as [$qId, $rId, $correcte]) {
+            $insertion->execute([$tentativeId, $etudiant_id, $quiz_id, $qId, $rId, $correcte]);
+        }
+
+        $pdo->commit();
+
+        header("Location: confirmation_quiz.php?quiz_id=" . (int) $quiz_id);
         exit;
 
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+
+        // 23000 = violation UNIQUE: quiz déjà passé
+        if ($e->getCode() === '23000') {
+            header("Location: confirmation_quiz.php?quiz_id=" . (int) $quiz_id);
+            exit;
+        }
+        error_log($e->getMessage());
+        die("Erreur lors de la soumission.");
     } catch (Exception $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
         die("Erreur lors de la soumission : " . $e->getMessage());
     }
-}
-
-// --- Affichage du quiz en GET ---
-try {
-    $stmtQ = $pdo->prepare("SELECT id, text AS question FROM questions WHERE quiz_id = ?");
-    $stmtQ->execute([$quiz_id]);
-    $questions = $stmtQ->fetchAll(PDO::FETCH_ASSOC);
-
-    $stmtR = $pdo->prepare("SELECT id, text FROM reponses WHERE question_id = ?");
-
-    foreach ($questions as &$q) {
-        $stmtR->execute([$q['id']]);
-        $q['reponses'] = $stmtR->fetchAll(PDO::FETCH_ASSOC);
-    }
-    unset($q);
-} catch (Exception $e) {
-    die("Erreur : " . $e->getMessage());
 }
 ?>
