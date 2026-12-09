@@ -34,7 +34,7 @@ $suppression = $pdo->prepare(
     INNER JOIN quiz q ON q.id = qs.quiz_id
     WHERE qs.id = :id AND q.user_id = :user_id"
 );
-$suppression->execute(['id' => $questionId, 'user_id' => $_SESSION['id']]);
+$suppression->execute(['id' => $questionId, 'user_id' => $_SESSION['user_id']]);
 
 if ($suppression->rowCount() === 0) {
     http_response_code(404);

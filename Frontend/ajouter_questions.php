@@ -35,7 +35,7 @@
 
             <div class="form-actions" style="margin-top: 20px;">
                 <button type="submit" id="btn-valider">Ajouter la question</button>
-                <button class="btn" onclick="window.location.href='Dashboard.php';">Terminer</button>
+                <button type="button" class="btn" onclick="terminer()">Terminer</button>
             </div>
             <p class="erreur" id="erreur-global"></p>
         </form>
@@ -285,6 +285,13 @@
                     document.getElementById('erreur-global').textContent = 'Impossible de communiquer avec le serveur.';
                 }
             });
+            function terminer() {
+                if (urlParams.get('edition') === '1') {
+                    window.location.href = 'quiz_details.php?id=' + encodeURIComponent(quizId);
+                } else {
+                    window.location.href = 'Dashboard.php';
+                }
+            }
         </script>
 
 </body>

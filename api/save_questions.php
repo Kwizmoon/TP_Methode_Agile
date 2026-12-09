@@ -14,6 +14,28 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 $data = json_decode(file_get_contents("php://input"), true);
 
+$quizId = filter_var($data['quiz_id'] ?? $_SESSION['quiz_id'] ?? null, FILTER_VALIDATE_INT);
+
+if (empty($_SESSION['authenticated']) || ($_SESSION['role'] ?? '') !== 'enseignant') {
+    http_response_code(401);
+    echo json_encode(["success" => false]);
+    exit;
+}
+
+$verification = $pdo->prepare(
+    "SELECT id FROM quiz WHERE id = :id AND user_id = :user_id"
+);
+$verification->execute([
+    'id' => $quizId,
+    'user_id' => $_SESSION['user_id'] ?? $_SESSION['id'] ?? null
+]);
+
+if (!$quizId || !$verification->fetch()) {
+    http_response_code(404);
+    echo json_encode(["success" => false]);
+    exit;
+}
+
 $question = trim($data['question'] ?? "");
 $reponses = $data['reponses'] ?? [];
 $radioChoisie = $data['radioChoisie'] ?? null;
@@ -73,7 +95,7 @@ if(empty($erreurs)){
 
     $insertionQuestion->execute([
         'text' => $question,
-        'quiz_id' => $_SESSION['quiz_id']
+        'quiz_id' => $quizId
     ]);
 
     // Récupérer le ID de la question
@@ -94,7 +116,7 @@ if(empty($erreurs)){
 
     echo json_encode([
         "success" => true,
-        "redirect" => "ajouter_questions.php?quiz_id={$_SESSION['quiz_id']}"
+        "redirect" => "ajouter_questions.php?quiz_id={$quizId}"
     ]);
     exit();
 
