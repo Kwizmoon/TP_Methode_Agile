@@ -158,18 +158,51 @@ require_once '../middleware/auth.php';
             });
     }
 
-    // Affiche "Quiz publié" ou le bouton Publier selon le statut
+    // Affiche le statut courant et le bouton qui bascule Publier <-> Brouillon
     function afficherStatut(statut) {
         const zoneStatut = document.getElementById("zone-statut");
         if (!zoneStatut) return;
 
-        if (statut === 'Publié') {
-            zoneStatut.innerHTML = `<span class="statut-pill statut-publie">Quiz publié</span>`;
-        } else {
-            zoneStatut.innerHTML = `
-                <span class="statut-pill statut-brouillon">Brouillon</span>
-                <button class="btn btn-publier" onclick="publierQuiz()">Publier</button>
-            `;
+        const estPublie = statut === 'Publié';
+
+        zoneStatut.innerHTML = `
+            <span class="statut-pill ${estPublie ? 'statut-publie' : 'statut-brouillon'}">
+                ${estPublie ? 'Quiz publié' : 'Brouillon'}
+            </span>
+            <button type="button" id="btn-statut" class="btn ${estPublie ? '' : 'btn-publier'}" onclick="basculerStatut()">
+                ${estPublie ? 'Repasser en brouillon' : 'Publier'}
+            </button>
+        `;
+    }
+
+    // Appelle l'API et met à jour le statut affiché (sans recharger la page)
+    async function changerStatut(nouveauStatut) {
+        const response = await fetch('../api/changer_statut.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quiz_id: quizId, statut: nouveauStatut })
+        });
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(result.message || 'Erreur lors du changement de statut.');
+        }
+
+        statutQuiz = result.statut;
+        afficherStatut(statutQuiz);
+    }
+
+    // Bouton toggle: Brouillon -> Publié, Publié -> Brouillon
+    async function basculerStatut() {
+        const bouton = document.getElementById("btn-statut");
+        if (bouton) bouton.disabled = true;
+
+        try {
+            await changerStatut(statutQuiz === 'Publié' ? 'Brouillon' : 'Publié');
+        } catch (error) {
+            console.error(error);
+            alert(error.message || 'Impossible de communiquer avec le serveur.');
+            afficherStatut(statutQuiz); // réactive le bouton
         }
     }
 
@@ -179,25 +212,13 @@ require_once '../middleware/auth.php';
         const container = document.getElementById("quiz-container");
         const entrerEdition = !container.classList.contains("mode-edition");
 
+        // En entrant en modification, un quiz publié repasse en Brouillon
         if (entrerEdition && statutQuiz === 'Publié') {
             try {
-                const response = await fetch('../api/brouillon_quiz.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ quiz_id: quizId })
-                });
-                const result = await response.json();
-
-                if (!result.success) {
-                    alert(result.message || 'Erreur lors du changement de statut.');
-                    return;
-                }
-
-                statutQuiz = 'Brouillon';
-                afficherStatut(statutQuiz);
+                await changerStatut('Brouillon');
             } catch (error) {
                 console.error(error);
-                alert('Impossible de communiquer avec le serveur.');
+                alert(error.message || 'Impossible de communiquer avec le serveur.');
                 return;
             }
         }
@@ -205,27 +226,6 @@ require_once '../middleware/auth.php';
         container.classList.toggle("mode-edition", entrerEdition);
         document.getElementById("btn-modifier-quiz").textContent =
             entrerEdition ? "Terminer la modification" : "Modifier le quiz";
-    }
-
-    // Publier le quiz (statut -> Publié)
-    async function publierQuiz() {
-        try {
-            const response = await fetch('../api/publier_quiz.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ quiz_id: quizId })
-            });
-            const result = await response.json();
-
-            if (result.success) {
-                location.reload();
-            } else {
-                alert(result.message || 'Erreur lors de la publication.');
-            }
-        } catch (error) {
-            console.error(error);
-            alert('Impossible de communiquer avec le serveur.');
-        }
     }
 
     // Supprimer une question après confirmation

@@ -2253,3 +2253,156 @@ p.quiz-item-desc {
         transition: none;
     }
 }
+
+
+/* =========================================
+   BOUTON TOGGLE & DARK MODE (data-theme="dark")
+   ========================================= */
+.main-header .btn-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+    line-height: normal;
+    cursor: pointer;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    margin: 0;
+}
+
+.main-header .btn-theme-toggle:hover {
+    background-color: #e2e8f0;
+}
+
+html[data-theme="dark"] body {
+    background-image: url('Images/blue-dark-background.jpg');
+    background-color: #0f172a;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .main-header {
+    background-color: #1e293b;
+    border-bottom-color: #334155;
+}
+
+html[data-theme="dark"] .main-header .logo {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .main-header .btn-theme-toggle {
+    background-color: #334155;
+    color: #f8fafc;
+    border-color: #475569;
+}
+
+html[data-theme="dark"] .main-header .btn-theme-toggle:hover {
+    background-color: #475569;
+}
+
+html[data-theme="dark"] .main-header a.btn-profil {
+    background-color: #334155;
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+html[data-theme="dark"] .main-header a.btn-profil:hover {
+    background-color: #475569;
+}
+
+html[data-theme="dark"] main,
+html[data-theme="dark"] .welcome-card,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .zone-formulaire,
+html[data-theme="dark"] .quiz-etat-card,
+html[data-theme="dark"] .quiz-header-card,
+html[data-theme="dark"] .quiz-question-card,
+html[data-theme="dark"] .etudiant-etat-vide {
+    background-color: #1e293b;
+    color: #e2e8f0;
+    border-color: #334155;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] main.layout-creation,
+html[data-theme="dark"] main.main-quiz-unique {
+    background-color: transparent;
+}
+
+html[data-theme="dark"] main.main-quiz-unique {
+    background-color: #1e293b !important;
+}
+
+html[data-theme="dark"] .panneau-apercu,
+html[data-theme="dark"] .reponses-section,
+html[data-theme="dark"] .question-block,
+html[data-theme="dark"] .quiz-reponse-item,
+html[data-theme="dark"] .carte-question-apercu,
+html[data-theme="dark"] .etudiant-quiz-card--fait {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .mes-quiz-section {
+    background-color: rgba(30, 41, 59, 0.88);
+    border-color: #334155;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] .quiz-header-card h1,
+html[data-theme="dark"] .quiz-question-titre,
+html[data-theme="dark"] .question-intitule,
+html[data-theme="dark"] .question-texte,
+html[data-theme="dark"] .mes-quiz-header h2,
+html[data-theme="dark"] .etudiant-section-header h2 {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] label,
+html[data-theme="dark"] p,
+html[data-theme="dark"] .quiz-description,
+html[data-theme="dark"] .quiz-titre-section p,
+html[data-theme="dark"] .option-label,
+html[data-theme="dark"] .etudiant-meta,
+html[data-theme="dark"] .question-meta,
+html[data-theme="dark"] .etat-vide {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .option-label:hover {
+    background-color: #1e293b;
+}
+
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] textarea.input-description {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-color: #475569;
+}
+
+html[data-theme="dark"] .quiz-divider,
+html[data-theme="dark"] .quiz-toolbar,
+html[data-theme="dark"] .mes-quiz-header,
+html[data-theme="dark"] .etudiant-section-header {
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .btn {
+    background-color: #1e3a8a;
+    color: #dbeafe;
+    border-color: #2563eb;
+}
+
+html[data-theme="dark"] .btn:hover {
+    background-color: #1d4ed8;
+}
