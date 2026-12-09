@@ -53,7 +53,7 @@ if (session_status() === PHP_SESSION_NONE) {
 </script>
 
 <header class="main-header">
-    <a href="dashboard.php" class="logo">KWIZ</a>
+    <a href="<?= $_SESSION['dashboard'] ?>" class="logo">KWIZ</a>
 
     <div class="header-actions">
         <button
