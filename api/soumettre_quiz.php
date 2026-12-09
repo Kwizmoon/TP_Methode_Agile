@@ -107,11 +107,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $insertion->execute([$tentativeId, $etudiant_id, $quiz_id, $qId, $rId, $correcte]);
         }
 
-        $pdo->commit();
+      $pdo->commit();
 
-        header("Location: confirmation_quiz.php?quiz_id=" . (int) $quiz_id);
-        exit;
-
+header(
+    "Location: resultat_quiz.php?quiz_id=" .
+    (int)$quiz_id .
+    "&score=" . $score .
+    "&total=" . $total .
+    "&pourcentage=" . $pourcentage
+);
+exit;
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
 
