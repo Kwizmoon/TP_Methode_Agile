@@ -29,7 +29,7 @@ require_once '../middleware/auth.php';
             </button>
         </div>
         <p class="quiz-description">
-            Consultez les performances des étudiants par quiz, la moyenne de la classe et les résultats validés (&ge; 60 %).
+            Consultez les performances des étudiants par quiz, la moyenne de la classe et les résultats validés.
         </p>
 
         <div class="resultats-filtres">
@@ -59,7 +59,7 @@ require_once '../middleware/auth.php';
             <p class="stat-valeur" id="stat-nb-etudiants">0</p>
         </div>
         <div class="card stat-card">
-            <span class="stat-label">Taux de réussite (&ge; 60 %)</span>
+            <span class="stat-label">Taux de réussite</span>
             <p class="stat-valeur" id="stat-taux-reussite">-- %</p>
         </div>
     </section>
@@ -75,7 +75,7 @@ require_once '../middleware/auth.php';
                         <th>Score</th>
                         <th>Bonnes réponses</th>
                         <th>Mauvaises réponses</th>
-                        <th>Statut (&ge; 60 %)</th>
+                        <th>Statut</th>
                     </tr>
                 </thead>
                 <tbody id="corps-resultats">
@@ -180,7 +180,16 @@ require_once '../middleware/auth.php';
                 const mauvaises = Number(item.mauvaises_reponses) || 0;
                 const reussi = score >= 60;
 
+                const tentativeId = item.tentative_id || item.id;
+
                 const tr = document.createElement('tr');
+                tr.style.cursor = 'pointer';
+                tr.title = 'Cliquez pour voir le détail des réponses';
+                tr.onclick = function () {
+                    if (!tentativeId) return;
+                    window.location.href = 'detail_etudiant.php?tentative_id=' + encodeURIComponent(tentativeId);
+                };
+
                 tr.innerHTML = `
                     <td><strong>${escapeHtml(item.etudiant_nom || item.etudiant || 'Étudiant')}</strong></td>
                     <td>${escapeHtml(item.quiz_titre || '')}</td>
@@ -189,7 +198,7 @@ require_once '../middleware/auth.php';
                     <td class="texte-mauvaises">${mauvaises}</td>
                     <td>
                         <span class="badge-resultat ${reussi ? 'badge-reussi' : 'badge-echec'}">
-                            ${reussi ? 'Réussi (≥ 60 %)' : 'Échec (< 60 %)'}
+                            ${reussi ? 'Réussi' : 'Échec'}
                         </span>
                     </td>
                 `;

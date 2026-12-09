@@ -26,7 +26,7 @@ $recupQuiz = $pdo->prepare(
 );
 
 $recupQuiz->execute([
-    'user_id' => $_SESSION['id']
+    'user_id' => $_SESSION['user_id']
 ]);
 
 $quiz = $recupQuiz->fetchAll();
