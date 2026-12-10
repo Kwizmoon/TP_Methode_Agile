@@ -94,6 +94,17 @@ Permettre à l'enseignant de finaliser son quiz et permettre à un étudiant de 
 Un enseignant peut modifier et supprimer un quiz; aussi le publier pour que ses étudiants le consulte et répondent aux questions.
 
 
+## Sprint 4 : Correction, Résultats et Finalisation
+
+### Objectif
+
+Calculer automatiquement les résultats et fournir un tableau de bord à l'enseignant
+
+### Tâches et outils utilisés
+
+
+
+
 
 
 
