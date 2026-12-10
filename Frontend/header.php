@@ -49,6 +49,8 @@ if (session_status() === PHP_SESSION_NONE) {
             applyTheme(current === 'dark' ? 'light' : 'dark');
         });
     });
+
+      
 })();
 </script>
 
@@ -66,11 +68,30 @@ if (session_status() === PHP_SESSION_NONE) {
             🌙 Mode sombre
         </button>
 
-        <?php if (!empty($_SESSION['user_id'])): ?>
+        <div class="header-actions">
             <a href="profil.php" class="btn-profil">Profil</a>
-            <form action="../api/logout.php" method="POST" style="margin: 0;">
-                <button type="submit" class="logout-btn">Déconnexion</button>
-            </form>
-        <?php endif; ?>
+            <button type="button"class="logout-btn" onclick="deconnexion()">Déconnexion</button>
+        </div>
     </div>
 </header>
+
+<script>
+    async function deconnexion(){
+
+        try {
+            const response = await fetch('../api/deconnexion.php', {
+                method : 'POST'
+            });
+
+            const result = await response.json();
+            
+
+            if(result.success){
+                window.location.href = result.redirect;
+            }
+            
+        } catch (error) {
+            console.error('Erreur réseau:', error);
+        }
+    }
+</script>

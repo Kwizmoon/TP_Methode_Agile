@@ -86,7 +86,7 @@ function h($v): string
                 <span class="quiz-badge-count">Fiche étudiant</span>
                 <h1><?= $tentative ? h($tentative['etudiant_nom']) : 'Résultat introuvable' ?></h1>
             </div>
-            <button type="button" class="btn btn-sm" onclick="window.location.href='resultats.php'">
+            <button type="button" class="btn btn-sm" onclick="window.location.href='resultat.php'">
                 Retour aux résultats
             </button>
         </div>

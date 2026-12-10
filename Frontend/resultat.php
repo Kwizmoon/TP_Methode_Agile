@@ -24,7 +24,7 @@ require_once '../middleware/auth.php';
                 <span class="quiz-badge-count">Suivi pédagogique</span>
                 <h1>Résultats des étudiants</h1>
             </div>
-            <button type="button" class="btn btn-sm" onclick="window.location.href='Dashboard.php'">
+            <button type="button" class="btn btn-sm" onclick="window.location.href='<?= $_SESSION['dashboard'] ?>'">
                 Retour au tableau de bord
             </button>
         </div>
